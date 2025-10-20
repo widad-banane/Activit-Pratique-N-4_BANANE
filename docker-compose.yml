@@ -1,0 +1,69 @@
+version: '3.8'
+services:
+  discovery-service:
+    build: ./discovery-service
+    ports:
+      - "8761:8761"
+    container_name: discovery-service
+
+  config-service:
+    build: ./config-service
+    ports:
+      - "9999:9999"
+    container_name: config-service
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+
+  keynote-service:
+    build: ./keynote-service
+    ports:
+      - "8081:8081"
+    container_name: keynote-service
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-service:9999
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak:8080/realms/sd-exam
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8080/realms/sd-exam/protocol/openid-connect/certs
+    depends_on:
+      - discovery-service
+      - config-service
+      - keycloak
+
+  conference-service:
+    build: ./conference-service
+    ports:
+      - "8082:8082"
+    container_name: conference-service
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-service:9999
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://keycloak:8080/realms/sd-exam
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8080/realms/sd-exam/protocol/openid-connect/certs
+    depends_on:
+      - discovery-service
+      - config-service
+      - keycloak
+
+  gateway-service:
+    build: ./gateway-service
+    ports:
+      - "8888:8888"
+    container_name: gateway-service
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-service:9999
+    depends_on:
+      - discovery-service
+      - config-service
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0.0
+    container_name: keycloak
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+    command: [ "start-dev" ]
+    ports:
+      - "8080:8080"
