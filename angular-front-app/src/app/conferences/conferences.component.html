@@ -1,0 +1,32 @@
+<div class="container mt-4">
+    <h2>Conferences</h2>
+    <table class="table table-striped" *ngIf="conferences">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Duree</th>
+                <th>Inscrits</th>
+                <th>Score</th>
+                <th>Keynote</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let c of conferences">
+                <td>{{c.id}}</td>
+                <td>{{c.titre}}</td>
+                <td>{{c.type}}</td>
+                <td>{{c.date | date}}</td>
+                <td>{{c.duree}}</td>
+                <td>{{c.inscrits}}</td>
+                <td>{{c.score}}</td>
+                <td>
+                    <span *ngIf="c.keynote">{{c.keynote.nom}} {{c.keynote.prenom}}</span>
+                    <span *ngIf="!c.keynote">N/A</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,23 @@
+<div class="container mt-4">
+    <h2>Keynotes</h2>
+    <table class="table table-striped" *ngIf="keynotes">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Prenom</th>
+                <th>Email</th>
+                <th>Fonction</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let k of keynotes">
+                <td>{{k.id}}</td>
+                <td>{{k.nom}}</td>
+                <td>{{k.prenom}}</td>
+                <td>{{k.email}}</td>
+                <td>{{k.fonction}}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
